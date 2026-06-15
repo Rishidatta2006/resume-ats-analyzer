@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Welcome, {{ current_user.username }}!</h2>
+        <p class="lead">Your Resume Analysis Dashboard</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Quick Analysis</h5>
+                <p class="card-text">Upload and analyze your resume in seconds.</p>
+                <a href="{{ url_for('analysis.analyze') }}" class="btn btn-primary">Analyze Resume</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Recent Analyses</h5>
+                <p class="card-text">View your recent resume analyses.</p>
+                <a href="{{ url_for('analysis.list_analyses') }}" class="btn btn-primary">View Analyses</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Account Settings</h5>
+                <p class="card-text">Manage your account settings.</p>
+                <a href="{{ url_for('dashboard.settings') }}" class="btn btn-primary">Settings</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                {% if analyses %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Filename</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for analysis in analyses %}
+                                    <tr>
+                                        <td>{{ analysis.filename }}</td>
+                                        <td>{{ analysis.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if analysis.status == 'completed' else 'warning' }}">
+                                                {{ analysis.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if analysis.ats_score %}
+                                                {{ "%.1f"|format(analysis.ats_score) }}%
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('analysis.view_analysis', id=analysis.id) }}" class="btn btn-sm btn-primary">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center">No analyses yet. <a href="{{ url_for('analysis.analyze') }}">Upload your first resume</a> to get started!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

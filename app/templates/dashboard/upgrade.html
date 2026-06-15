@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Upgrade - Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Upgrade Your Account</h2>
+        <p class="lead">Get access to premium features and unlimited resume analyses.</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Basic</h5>
+            </div>
+            <div class="card-body">
+                <h2 class="card-title pricing-card-title">Free</h2>
+                <ul class="list-unstyled mt-3 mb-4">
+                    <li>5 analyses per month</li>
+                    <li>Basic ATS scoring</li>
+                    <li>Standard recommendations</li>
+                </ul>
+                <button type="button" class="btn btn-outline-primary" disabled>Current Plan</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Premium</h5>
+            </div>
+            <div class="card-body">
+                <h2 class="card-title pricing-card-title">$9.99<small class="text-muted fw-light">/mo</small></h2>
+                <ul class="list-unstyled mt-3 mb-4">
+                    <li>Unlimited analyses</li>
+                    <li>Advanced ATS scoring</li>
+                    <li>Detailed recommendations</li>
+                    <li>Priority support</li>
+                </ul>
+                <button type="button" class="btn btn-primary">Upgrade Now</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Enterprise</h5>
+            </div>
+            <div class="card-body">
+                <h2 class="card-title pricing-card-title">Custom</h2>
+                <ul class="list-unstyled mt-3 mb-4">
+                    <li>Custom analysis limits</li>
+                    <li>API access</li>
+                    <li>Custom integrations</li>
+                    <li>Dedicated support</li>
+                </ul>
+                <button type="button" class="btn btn-primary">Contact Sales</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

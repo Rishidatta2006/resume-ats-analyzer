@@ -1,0 +1,904 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Resume Analyzer{% endblock %}
+
+{% block styles %}
+<style>
+/* Base Styles */
+body {
+    background-color: #f0f2f5;
+}
+
+.container {
+    max-width: 1400px;
+}
+
+/* Card Styles */
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-5px);
+}
+
+/* Welcome Section */
+.welcome-card {
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+}
+
+.welcome-card h2 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.welcome-card p {
+    opacity: 0.9;
+    font-size: 1.1rem;
+}
+
+/* Stat Cards */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    padding: 1.5rem;
+    background: white;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+    z-index: 1;
+}
+
+.stat-card .card-title {
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card .card-text {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #2d3436;
+}
+
+.stat-icon {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    font-size: 3rem;
+    opacity: 0.2;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.1);
+    opacity: 0.3;
+}
+
+/* Analysis History Chart */
+.chart-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+}
+
+.chart-card .card-header {
+    background: none;
+    border: none;
+    padding: 0 0 1rem 0;
+}
+
+.btn-group .btn {
+    border-radius: 20px;
+    padding: 0.5rem 1.5rem;
+    margin: 0 0.25rem;
+    transition: all 0.3s ease;
+}
+
+.btn-group .btn.active {
+    background: #4ECDC4;
+    color: white;
+    border-color: #4ECDC4;
+}
+
+/* Analysis Cards */
+.analysis-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.analysis-card .card-header {
+    background: white;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    padding: 1.25rem;
+}
+
+.analysis-card .card-body {
+    padding: 1.5rem;
+}
+
+.analysis-card .badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 1s ease-in-out;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 20px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #4ECDC4;
+    border-color: #4ECDC4;
+}
+
+.btn-primary:hover {
+    background: #45B7AF;
+    border-color: #45B7AF;
+    transform: translateY(-2px);
+}
+
+.btn-outline-primary {
+    color: #4ECDC4;
+    border-color: #4ECDC4;
+}
+
+.btn-outline-primary:hover {
+    background: #4ECDC4;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-outline-danger {
+    color: #FF6B6B;
+    border-color: #FF6B6B;
+}
+
+.btn-outline-danger:hover {
+    background: #FF6B6B;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Alert Styles */
+.alert {
+    border-radius: 15px;
+    border: none;
+    padding: 1rem 1.5rem;
+}
+
+.alert-info {
+    background-color: #E3F2FD;
+    color: #0D47A1;
+}
+
+/* Score Colors */
+.bg-success {
+    background: #4ECDC4 !important;
+}
+
+.bg-warning {
+    background: #FFD166 !important;
+}
+
+.bg-danger {
+    background: #FF6B6B !important;
+}
+
+/* Progress Bar Colors */
+.progress-bar.bg-success {
+    background: #4ECDC4 !important;
+}
+
+.progress-bar.bg-warning {
+    background: #FFD166 !important;
+}
+
+.progress-bar.bg-danger {
+    background: #FF6B6B !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .stat-card .card-text {
+        font-size: 2rem;
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+    }
+    
+    .welcome-card {
+        padding: 1.5rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4ECDC4;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #45B7AF;
+}
+
+/* Additional Styles */
+.quick-actions-card {
+    background: linear-gradient(135deg, #4ECDC4 0%, #45B7AF 100%);
+    color: white;
+}
+
+.quick-actions-card .btn {
+    color: white;
+    border-color: white;
+}
+
+.quick-actions-card .btn:hover {
+    background: white;
+    color: #4ECDC4;
+}
+
+.analysis-filters {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+}
+
+.filter-group {
+    margin-bottom: 1rem;
+}
+
+.filter-group label {
+    font-weight: 500;
+    color: #2d3436;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+}
+
+.analysis-card .card-header {
+    position: relative;
+}
+
+.analysis-card .card-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(0,0,0,0.1), transparent);
+}
+
+.analysis-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+.action-buttons .btn {
+    margin-left: 0.5rem;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #1a1a1a;
+        color: #ffffff;
+    }
+
+    .card {
+        background-color: #2d2d2d;
+        color: #ffffff;
+    }
+
+    .stat-card {
+        background-color: #2d2d2d;
+    }
+
+    .stat-card .card-title {
+        color: #a0a0a0;
+    }
+
+    .stat-card .card-text {
+        color: #ffffff;
+    }
+
+    .form-control, .form-select {
+        background-color: #2d2d2d;
+        border-color: #404040;
+        color: #ffffff;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: #2d2d2d;
+        border-color: #4ECDC4;
+        color: #ffffff;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Quick Actions Panel -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card quick-actions-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Quick Actions</h5>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary" id="exportAllBtn">
+                                <i class="fas fa-file-export"></i> Export All
+                            </button>
+                            <button class="btn btn-outline-primary" id="refreshBtn">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                            <button class="btn btn-outline-primary" id="toggleThemeBtn">
+                                <i class="fas fa-moon"></i> Toggle Theme
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="welcome-card mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2>Welcome, {{ current_user.name or current_user.email }}!</h2>
+                <p>Track your resume analysis history and improve your job applications.</p>
+            </div>
+            <div class="quick-stats-badge">
+                <span class="badge bg-primary">Last Updated: <span id="lastUpdateTime">Just now</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card" data-bs-toggle="tooltip" title="Total number of analyses performed">
+                <h6 class="card-title">Total Analyses</h6>
+                <p class="card-text">{{ stats.total_analyses }}</p>
+                <i class="fas fa-file-alt stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" data-bs-toggle="tooltip" title="Successfully completed analyses">
+                <h6 class="card-title">Completed</h6>
+                <p class="card-text">{{ stats.completed_analyses }}</p>
+                <i class="fas fa-check-circle stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" data-bs-toggle="tooltip" title="Average ATS score across all analyses">
+                <h6 class="card-title">Avg ATS Score</h6>
+                <p class="card-text">{{ "%.2f"|format(stats.avg_ats_score) }}%</p>
+                <i class="fas fa-chart-line stat-icon"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" data-bs-toggle="tooltip" title="Failed or incomplete analyses">
+                <h6 class="card-title">Failed</h6>
+                <p class="card-text">{{ stats.failed_analyses }}</p>
+                <i class="fas fa-exclamation-circle stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Filters -->
+    <div class="card analysis-filters mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="filter-group">
+                        <label class="form-label">Date Range</label>
+                        <select class="form-select" id="dateRange">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30" selected>Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="filter-group">
+                        <label class="form-label">Score Range</label>
+                        <select class="form-select" id="scoreRange">
+                            <option value="all">All Scores</option>
+                            <option value="high">High (80-100%)</option>
+                            <option value="medium">Medium (60-79%)</option>
+                            <option value="low">Low (0-59%)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="filter-group">
+                        <label class="form-label">Sort By</label>
+                        <select class="form-select" id="sortBy">
+                            <option value="date">Date (Newest)</option>
+                            <option value="score">Score (Highest)</option>
+                            <option value="name">Name (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="filter-group">
+                        <label class="form-label">Search</label>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search analyses...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume Analysis Summary (Replacing the chart) -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Resume Analysis Summary</h5>
+            <div class="btn-group">
+                <button class="btn btn-outline-primary active" data-view="summary">Summary</button>
+                <button class="btn btn-outline-primary" data-view="details">Details</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                <!-- ATS Performance Card -->
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted mb-3">ATS Performance</h6>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="display-4 me-3">{{ "%.2f"|format(stats.avg_ats_score) }}%</div>
+                                <div class="text-muted">Average Score</div>
+                            </div>
+                            <div class="progress mb-3" style="height: 10px;">
+                                <div class="progress-bar {% if stats.avg_ats_score >= 80 %}bg-success{% elif stats.avg_ats_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ stats.avg_ats_score }}%">
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between text-muted">
+                                <small>Last Analysis: {{ recent_analyses[0].created_at.strftime('%Y-%m-%d') if recent_analyses }}</small>
+                                <small>{{ stats.completed_analyses }} Total</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Common Issues Card -->
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted mb-3">Common Issues</h6>
+                            <ul class="list-unstyled mb-0">
+                                {% for analysis in recent_analyses[:3] %}
+                                <li class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <span class="badge bg-warning me-2">{{ analysis.language_issues|length if analysis.language_issues else 0 }}</span>
+                                            Grammar Issues
+                                        </div>
+                                        <small class="text-muted">{{ analysis.created_at.strftime('%m/%d') }}</small>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-start mt-2">
+                                        <div>
+                                            <span class="badge bg-info me-2">{{ analysis.format_issues|length if analysis.format_issues else 0 }}</span>
+                                            Formatting Issues
+                                        </div>
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Improvement Tips Card -->
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="card-title text-muted mb-3">Improvement Tips</h6>
+                            <div class="tips-list">
+                                {% for analysis in recent_analyses[:3] %}
+                                <div class="analysis-tips mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <small class="text-muted">{{ analysis.filename }}</small>
+                                        <span class="badge {% if analysis.ats_score >= 80 %}bg-success{% elif analysis.ats_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ "%.2f"|format(analysis.ats_score) }}%
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- ATS Score Tips -->
+                                    {% if analysis.ats_score < 80 %}
+                                        {% if analysis.ats_score < 60 %}
+                                            <div class="tip-item mb-2">
+                                                <i class="fas fa-exclamation-circle text-danger me-2"></i>
+                                                <span>Critical: Needs major ATS optimization</span>
+                                            </div>
+                                        {% else %}
+                                            <div class="tip-item mb-2">
+                                                <i class="fas fa-info-circle text-warning me-2"></i>
+                                                <span>Moderate: Could improve ATS score</span>
+                                            </div>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    <!-- Grammar Issues Tips -->
+                                    {% if analysis.language_issues and analysis.language_issues|length > 0 %}
+                                        <div class="tip-item mb-2">
+                                            <i class="fas fa-spell-check text-warning me-2"></i>
+                                            <span>Fix {{ analysis.language_issues|length }} grammar issue{% if analysis.language_issues|length != 1 %}s{% endif %}</span>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Formatting Issues Tips -->
+                                    {% if analysis.format_issues and analysis.format_issues|length > 0 %}
+                                        <div class="tip-item mb-2">
+                                            <i class="fas fa-align-left text-info me-2"></i>
+                                            <span>Address {{ analysis.format_issues|length }} formatting issue{% if analysis.format_issues|length != 1 %}s{% endif %}</span>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Content Tips -->
+                                    {% if analysis.section_issues and analysis.section_issues|length > 0 %}
+                                        <div class="tip-item mb-2">
+                                            <i class="fas fa-file-alt text-primary me-2"></i>
+                                            <span>Improve content structure ({{ analysis.section_issues|length }} issues)</span>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Success Message -->
+                                    {% if analysis.ats_score >= 80 and (not analysis.language_issues or analysis.language_issues|length == 0) and (not analysis.format_issues or analysis.format_issues|length == 0) %}
+                                        <div class="tip-item mb-2">
+                                            <i class="fas fa-check-circle text-success me-2"></i>
+                                            <span>Great job! Resume is well-optimized</span>
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="mt-2">
+                                        <a href="{{ url_for('analysis.view', analysis_id=analysis.id) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-external-link-alt"></i> View Details
+                                        </a>
+                                    </div>
+                                </div>
+                                {% if not loop.last %}<hr class="my-3">{% endif %}
+                                {% endfor %}
+
+                                {% if not recent_analyses %}
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        No recent analyses found. Upload a resume to get personalized tips!
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Analyses -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Analyses</h5>
+            <div class="btn-group">
+                <button class="btn btn-outline-primary" id="exportSelectedBtn">
+                    <i class="fas fa-file-export"></i> Export Selected
+                </button>
+                <button class="btn btn-outline-primary" id="compareBtn">
+                    <i class="fas fa-balance-scale"></i> Compare
+                </button>
+                <button class="btn btn-outline-primary" id="bulkDeleteBtn">
+                    <i class="fas fa-trash"></i> Delete Selected
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if recent_analyses %}
+                <div class="row" id="analysesContainer">
+                    {% for analysis in recent_analyses %}
+                        <div class="col-md-6 mb-4 analysis-item" data-score="{{ analysis.ats_score }}" data-date="{{ analysis.created_at.timestamp() }}" data-name="{{ analysis.filename }}">
+                            <div class="analysis-card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input analysis-checkbox" type="checkbox" value="{{ analysis.id }}">
+                                        <h6 class="mb-0">{{ analysis.filename }}</h6>
+                                    </div>
+                                    <span class="badge {% if analysis.ats_score >= 80 %}bg-success{% elif analysis.ats_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ "%.2f"|format(analysis.ats_score) }}%
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <small>ATS Score</small>
+                                            <small>{{ "%.2f"|format(analysis.ats_score) }}%</small>
+                                        </div>
+                                        <div class="progress">
+                                            <div class="progress-bar {% if analysis.ats_score >= 80 %}bg-success{% elif analysis.ats_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ analysis.ats_score }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">{{ analysis.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                        <div class="action-buttons">
+                                            <a href="{{ url_for('analysis.view', analysis_id=analysis.id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-danger delete-analysis" data-id="{{ analysis.id }}">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No analyses found. Upload a resume to get started!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Theme toggle functionality
+    const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+    const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    function toggleTheme() {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        updateThemeIcon(isDark);
+    }
+    
+    function updateThemeIcon(isDark) {
+        toggleThemeBtn.innerHTML = isDark ? 
+            '<i class="fas fa-sun"></i> Light Mode' : 
+            '<i class="fas fa-moon"></i> Dark Mode';
+    }
+    
+    toggleThemeBtn.addEventListener('click', toggleTheme);
+    
+    // Check for saved theme preference
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || (!savedTheme && prefersDarkScheme.matches)) {
+        document.body.classList.add('dark-theme');
+        updateThemeIcon(true);
+    }
+
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // View toggle functionality
+    const viewButtons = document.querySelectorAll('[data-view]');
+    viewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            viewButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            const view = this.dataset.view;
+            const detailsElements = document.querySelectorAll('.details-view');
+            const summaryElements = document.querySelectorAll('.summary-view');
+            
+            if (view === 'details') {
+                detailsElements.forEach(el => el.style.display = '');
+                summaryElements.forEach(el => el.style.display = 'none');
+            } else {
+                detailsElements.forEach(el => el.style.display = 'none');
+                summaryElements.forEach(el => el.style.display = '');
+            }
+        });
+    });
+
+    // Filter functionality
+    const dateRange = document.getElementById('dateRange');
+    const scoreRange = document.getElementById('scoreRange');
+    const sortBy = document.getElementById('sortBy');
+    const searchInput = document.getElementById('searchInput');
+    const analysesContainer = document.getElementById('analysesContainer');
+
+    function filterAnalyses() {
+        const dateValue = dateRange.value;
+        const scoreValue = scoreRange.value;
+        const sortValue = sortBy.value;
+        const searchValue = searchInput.value.toLowerCase();
+
+        const analyses = Array.from(analysesContainer.getElementsByClassName('analysis-item'));
+        
+        // Filter by date
+        if (dateValue !== 'all') {
+            const now = Date.now();
+            const daysAgo = parseInt(dateValue) * 24 * 60 * 60 * 1000;
+            analyses.forEach(analysis => {
+                const analysisDate = parseInt(analysis.dataset.date) * 1000;
+                analysis.style.display = (now - analysisDate) <= daysAgo ? '' : 'none';
+            });
+        }
+
+        // Filter by score
+        if (scoreValue !== 'all') {
+            analyses.forEach(analysis => {
+                const score = parseFloat(analysis.dataset.score);
+                let show = true;
+                if (scoreValue === 'high' && score < 80) show = false;
+                if (scoreValue === 'medium' && (score < 60 || score >= 80)) show = false;
+                if (scoreValue === 'low' && score >= 60) show = false;
+                if (analysis.style.display !== 'none') {
+                    analysis.style.display = show ? '' : 'none';
+                }
+            });
+        }
+
+        // Filter by search
+        analyses.forEach(analysis => {
+            const name = analysis.dataset.name.toLowerCase();
+            if (analysis.style.display !== 'none') {
+                analysis.style.display = name.includes(searchValue) ? '' : 'none';
+            }
+        });
+
+        // Sort analyses
+        const visibleAnalyses = analyses.filter(a => a.style.display !== 'none');
+        visibleAnalyses.sort((a, b) => {
+            if (sortValue === 'date') {
+                return b.dataset.date - a.dataset.date;
+            } else if (sortValue === 'score') {
+                return b.dataset.score - a.dataset.score;
+            } else {
+                return a.dataset.name.localeCompare(b.dataset.name);
+            }
+        });
+
+        visibleAnalyses.forEach(analysis => {
+            analysesContainer.appendChild(analysis);
+        });
+    }
+
+    // Event listeners for filters
+    dateRange.addEventListener('change', filterAnalyses);
+    scoreRange.addEventListener('change', filterAnalyses);
+    sortBy.addEventListener('change', filterAnalyses);
+    searchInput.addEventListener('input', filterAnalyses);
+
+    // Export functionality
+    document.getElementById('exportAllBtn').addEventListener('click', function() {
+        alert('Exporting all analyses...');
+    });
+
+    document.getElementById('exportSelectedBtn').addEventListener('click', function() {
+        const selected = document.querySelectorAll('.analysis-checkbox:checked');
+        if (selected.length === 0) {
+            alert('Please select analyses to export');
+            return;
+        }
+        alert('Exporting selected analyses...');
+    });
+
+    // Compare functionality
+    document.getElementById('compareBtn').addEventListener('click', function() {
+        const selected = document.querySelectorAll('.analysis-checkbox:checked');
+        if (selected.length !== 2) {
+            alert('Please select exactly 2 analyses to compare');
+            return;
+        }
+        const ids = Array.from(selected).map(cb => cb.value);
+        window.location.href = `/analysis/compare/${ids[0]}/${ids[1]}`;
+    });
+
+    // Bulk delete functionality
+    document.getElementById('bulkDeleteBtn').addEventListener('click', function() {
+        const selected = document.querySelectorAll('.analysis-checkbox:checked');
+        if (selected.length === 0) {
+            alert('Please select analyses to delete');
+            return;
+        }
+        if (confirm(`Are you sure you want to delete ${selected.length} analyses?`)) {
+            alert('Deleting selected analyses...');
+        }
+    });
+
+    // Refresh functionality
+    document.getElementById('refreshBtn').addEventListener('click', function() {
+        location.reload();
+    });
+
+    // Update last update time
+    function updateLastUpdateTime() {
+        const now = new Date();
+        document.getElementById('lastUpdateTime').textContent = now.toLocaleTimeString();
+    }
+    setInterval(updateLastUpdateTime, 60000); // Update every minute
+});
+</script>
+{% endblock %} 

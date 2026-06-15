@@ -1,0 +1,41 @@
+from flask import Flask, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+from flask_login import LoginManager
+from config import Config
+import os
+
+db = SQLAlchemy()
+migrate = Migrate()
+login_manager = LoginManager()
+
+
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(Config)
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    login_manager.login_view = 'auth.login'
+
+    from app.models.user import User
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
+
+    from app.routes import auth, analysis, dashboard
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(analysis.bp)
+    app.register_blueprint(dashboard.bp, url_prefix='/dashboard')
+
+    @app.route('/')
+    def index():
+        return redirect(url_for('dashboard.index'))
+
+    with app.app_context():
+        db.create_all()
+
+    return app

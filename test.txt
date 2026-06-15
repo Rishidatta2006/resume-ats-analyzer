@@ -1,0 +1,31 @@
+John Doe
+123 Main Street, Anytown, CA 12345
+(555) 123-4567 | john.doe@email.com
+
+PROFESSIONAL SUMMARY
+Experienced software engineer with 5+ years of experience in full-stack development.
+Specialized in Python, JavaScript, and cloud technologies.
+
+WORK EXPERIENCE
+Senior Software Engineer
+Tech Company Inc. | 2020 - Present
+- Led development of cloud-based applications
+- Implemented CI/CD pipelines
+- Mentored junior developers
+
+Software Engineer
+Startup Co. | 2018 - 2020
+- Developed RESTful APIs
+- Created automated testing frameworks
+- Optimized database performance
+
+EDUCATION
+Bachelor of Science in Computer Science
+University of Technology | 2014 - 2018
+GPA: 3.8/4.0
+
+SKILLS
+- Programming: Python, JavaScript, Java
+- Frameworks: Django, React, Spring Boot
+- Tools: Git, Docker, AWS
+- Languages: English (Native), Spanish (Intermediate) 

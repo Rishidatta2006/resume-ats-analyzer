@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="mb-0">Resume Analysis Results</h2>
+        </div>
+        <div class="card-body">
+            <!-- ATS Score Section -->
+            <div class="mb-4">
+                <h3>ATS Score</h3>
+                <div class="progress" style="height: 25px;">
+                    <div class="progress-bar {% if analysis.ats_score >= 80 %}bg-success{% elif analysis.ats_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}"
+                         role="progressbar"
+                         style="width: {{ analysis.ats_score }}%"
+                         aria-valuenow="{{ analysis.ats_score }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                        {{ analysis.ats_score }}%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Breakdown -->
+            <div class="mb-4">
+                <h3>Score Breakdown</h3>
+                <div class="row">
+                    <!-- Format Score -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Format</h5>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: {{ analysis.format_score }}%" aria-valuenow="{{ analysis.format_score }}" aria-valuemin="0" aria-valuemax="100">
+                                        {{ analysis.format_score }}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Keywords Score -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Keywords</h5>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: {{ analysis.keyword_score }}%" aria-valuenow="{{ analysis.keyword_score }}" aria-valuemin="0" aria-valuemax="100">
+                                        {{ analysis.keyword_score }}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issues Found -->
+            <div class="mb-4">
+                <h3>Issues Found</h3>
+                
+                <!-- Format Issues -->
+                {% if analysis.format_issues %}
+                <div class="alert alert-warning">
+                    <h5>Format Issues:</h5>
+                    <ul class="mb-0">
+                        {% for issue in analysis.format_issues %}
+                        <li>{{ issue }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <!-- Missing Keywords -->
+                {% if analysis.missing_keywords %}
+                <div class="alert alert-warning">
+                    <h5>Missing Keywords:</h5>
+                    <ul class="mb-0">
+                        {% for keyword in analysis.missing_keywords %}
+                        <li>{{ keyword }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <!-- Section Issues -->
+                {% if analysis.section_issues %}
+                <div class="alert alert-warning">
+                    <h5>Missing Sections:</h5>
+                    <ul class="mb-0">
+                        {% for section in analysis.section_issues %}
+                        <li>{{ section }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <!-- Language Issues -->
+                {% if analysis.language_issues %}
+                <div class="alert alert-warning">
+                    <h5>Language Issues:</h5>
+                    <ul class="mb-0">
+                        {% for issue in analysis.language_issues %}
+                        <li>{{ issue }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recommendations -->
+            {% if analysis.recommendations %}
+            <div class="mb-4">
+                <h3>Recommendations</h3>
+                <div class="alert alert-info">
+                    <ul class="mb-0">
+                        {% for recommendation in analysis.recommendations %}
+                        <li>{{ recommendation }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="mt-4">
+                <a href="{{ url_for('analysis.analyze') }}" class="btn btn-primary">Analyze Another Resume</a>
+                <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.progress {
+    height: 20px;
+    margin-bottom: 10px;
+}
+
+.card {
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.alert {
+    margin-bottom: 15px;
+}
+
+.alert ul {
+    padding-left: 20px;
+}
+
+.btn {
+    margin-right: 10px;
+}
+</style>
+{% endblock %} 
